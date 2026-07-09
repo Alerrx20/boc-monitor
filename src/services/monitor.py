@@ -24,6 +24,7 @@ The orchestrator applies the error boundary table from the spec:
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from datetime import datetime, timezone
@@ -39,6 +40,78 @@ from src.filters.keywords import KeywordFilter
 from src.notifications.email import ResendAuthError, send_digest
 
 logger = logging.getLogger(__name__)
+
+
+class _JsonFormatter(logging.Formatter):
+    """Emit each log record as a single-line JSON object.
+
+    Fields
+    ------
+    timestamp : ISO-8601 string produced by ``logging.Formatter.formatTime``.
+    level     : Record level name (e.g. ``"INFO"``).
+    logger    : Logger name (dotted module path).
+    message   : Formatted log message.
+    exception : Formatted traceback string — only present when exc_info is set.
+
+    Any key/value pairs passed via ``extra={}`` are merged into the top-level
+    JSON object so structured fields are directly queryable by log aggregators.
+    """
+
+    # Keys that belong to the LogRecord itself and must not be re-emitted as
+    # extra fields (they are already covered by the standard structured fields).
+    _INTERNAL_ATTRS: frozenset[str] = frozenset({
+        "name", "msg", "args", "levelname", "levelno", "pathname",
+        "filename", "module", "exc_info", "exc_text", "stack_info",
+        "lineno", "funcName", "created", "msecs", "relativeCreated",
+        "thread", "threadName", "processName", "process", "taskName",
+        "message", "asctime",
+    })
+
+    def format(self, record: logging.LogRecord) -> str:  # noqa: A003
+        record.message = record.getMessage()
+        log_entry: dict[str, object] = {
+            "timestamp": self.formatTime(record, self.datefmt),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.message,
+        }
+
+        # Merge any extra= fields passed by the caller
+        for key, value in record.__dict__.items():
+            if key not in self._INTERNAL_ATTRS:
+                log_entry[key] = value
+
+        if record.exc_info and record.exc_info[0] is not None:
+            log_entry["exception"] = self.formatException(record.exc_info)
+
+        return json.dumps(log_entry, default=str, ensure_ascii=False)
+
+
+def _configure_logging(level: int) -> None:
+    """Configure the root logger with a JSON formatter on stdout.
+
+    Idempotent: if a ``StreamHandler`` is already attached to the root logger
+    this function replaces its formatter rather than adding a duplicate handler.
+
+    Parameters
+    ----------
+    level:
+        Numeric logging level (e.g. ``logging.INFO``).
+    """
+    root = logging.getLogger()
+    root.setLevel(level)
+
+    json_formatter = _JsonFormatter()
+
+    if root.handlers:
+        # Replace existing handlers' formatter (avoids duplicates on re-entry)
+        for handler in root.handlers:
+            handler.setFormatter(json_formatter)
+        return
+
+    handler = logging.StreamHandler()
+    handler.setFormatter(json_formatter)
+    root.addHandler(handler)
 
 
 async def run_pipeline() -> int:
@@ -78,11 +151,8 @@ async def run_pipeline() -> int:
         )
         return 1
 
-    # Configure logging level from settings
-    logging.basicConfig(
-        level=settings.logging_level,
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    # Configure logging with JSON formatter per design spec
+    _configure_logging(settings.logging_level)
 
     logger.info("BOC Monitor pipeline starting", extra={"run_timestamp": metrics["run_timestamp"]})
 
