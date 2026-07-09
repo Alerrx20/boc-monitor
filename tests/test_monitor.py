@@ -348,26 +348,34 @@ class TestRunPipelineResendAuthError:
 
 class TestRunPipelineMissingEnvVar:
     async def test_missing_required_env_var_exits_1(self) -> None:
-        """ValidationError from Settings() → exit code 1 before any I/O."""
-        from pydantic import ValidationError
+        """ValidationError from Settings() → exit code 1 before any I/O.
 
-        with patch("src.services.monitor.Settings") as mock_settings_cls:
-            from pydantic import ValidationError as PydanticValidationError
+        We trigger a *real* ``ValidationError`` by letting Settings() run with
+        all environment variables cleared and no .env file — pydantic-settings
+        will raise because DATABASE_URL, RESEND_API_KEY, and BOC_TO_EMAIL are
+        missing.  This avoids the fragile internal
+        ``PydanticValidationError.from_exception_data()`` constructor.
+        """
+        import os
 
-            mock_settings_cls.side_effect = PydanticValidationError.from_exception_data(
-                title="Settings",
-                input_type="python",
-                line_errors=[{
-                    "type": "missing",
-                    "loc": ("database_url",),
-                    "msg": "Field required",
-                    "input": {},
-                    "url": "https://errors.pydantic.dev/",
-                }],
-            )
+        # Clear every env var and disable .env file loading so Settings()
+        # raises a genuine pydantic ValidationError.
+        clean_env: dict[str, str] = {}
+        with patch.dict(os.environ, clean_env, clear=True):
+            # Patch Settings in monitor to use _env_file=None so it does not
+            # pick up any .env file on disk either.
+            original_settings = __import__(
+                "src.config", fromlist=["Settings"]
+            ).Settings
 
-            with patch("src.services.monitor.init_db", new_callable=AsyncMock) as mock_init:
-                exit_code = await run_pipeline()
+            def _settings_no_env(**kwargs):  # noqa: ANN202
+                # Forward to the real Settings but force _env_file=None so
+                # only (empty) environment variables are considered.
+                return original_settings(_env_file=None, **kwargs)  # type: ignore[call-arg]
+
+            with patch("src.services.monitor.Settings", side_effect=_settings_no_env):
+                with patch("src.services.monitor.init_db", new_callable=AsyncMock) as mock_init:
+                    exit_code = await run_pipeline()
 
         assert exit_code == 1
         mock_init.assert_not_called()
