@@ -14,6 +14,7 @@ import datetime as dt
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -124,7 +125,7 @@ class Notification(Base):
     entry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     resend_id: Mapped[str | None] = mapped_column(String(256), nullable=True)
     digest_date: Mapped[dt.date] = mapped_column(
-        DateTime(timezone=True), nullable=False
+        Date, nullable=False
     )
     status: Mapped[str] = mapped_column(
         String(32), nullable=False, default="pending"
