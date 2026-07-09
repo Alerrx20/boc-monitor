@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>BOC - Disposiciones Generales</title>
+    <link>https://www.gobiernodecanarias.org/boc/</link>
+    <description>Boletín Oficial de Canarias — Disposiciones Generales</description>
+    <language>es</language>
+    <atom:link href="https://www.gobiernodecanarias.org/boc/feeds/capitulo/disposiciones_generales.rss"
+               rel="self" type="application/rss+xml"/>
+
+    <!-- Entry 1: well-formed with HTML in description -->
+    <item>
+      <title>Orden de 1 de julio de 2026, de subvención para instalaciones fotovoltaicas</title>
+      <link>https://www.gobiernodecanarias.org/boc/2026/131/001.html</link>
+      <guid isPermaLink="true">https://www.gobiernodecanarias.org/boc/2026/131/001.html</guid>
+      <description>&lt;p&gt;Convocatoria de &lt;strong&gt;subvenciones&lt;/strong&gt; para la instalación de
+        paneles fotovoltaicos en el sector residencial. Dotación total: 2.000.000 €.&lt;/p&gt;</description>
+      <pubDate>Tue, 01 Jul 2026 08:00:00 +0000</pubDate>
+      <author>Consejería de Transición Ecológica, Lucha contra el Cambio Climático y Planificación Territorial</author>
+    </item>
+
+    <!-- Entry 2: no department (author), valid pubDate -->
+    <item>
+      <title>Decreto 45/2026, de autorizaciones ambientales para parques eólicos</title>
+      <link>https://www.gobiernodecanarias.org/boc/2026/131/002.html</link>
+      <guid isPermaLink="true">https://www.gobiernodecanarias.org/boc/2026/131/002.html</guid>
+      <description>Procedimiento de autorización ambiental integrada para parques eólicos en Canarias.</description>
+      <pubDate>Tue, 01 Jul 2026 08:00:00 +0000</pubDate>
+    </item>
+
+    <!-- Entry 3: malformed pubDate — must set pub_date=None, not error -->
+    <item>
+      <title>Resolución sobre energía solar en La Palma</title>
+      <link>https://www.gobiernodecanarias.org/boc/2026/131/003.html</link>
+      <guid isPermaLink="true">https://www.gobiernodecanarias.org/boc/2026/131/003.html</guid>
+      <description>Aprobación de proyecto de energía solar en La Palma.</description>
+      <pubDate>NOT A VALID DATE AT ALL</pubDate>
+      <author>Dirección General de Industria</author>
+    </item>
+
+    <!-- Entry 4: missing guid — must be skipped (warning logged) -->
+    <item>
+      <title>Nombramiento de personal administrativo</title>
+      <link>https://www.gobiernodecanarias.org/boc/2026/131/004.html</link>
+      <guid></guid>
+      <description>Nombramiento de funcionarios del cuerpo administrativo.</description>
+      <pubDate>Tue, 01 Jul 2026 08:00:00 +0000</pubDate>
+    </item>
+
+    <!-- Entry 5: plain text description (no HTML to strip) -->
+    <item>
+      <title>Anuncio de licitación de aerogeneradores</title>
+      <link>https://www.gobiernodecanarias.org/boc/2026/131/005.html</link>
+      <guid isPermaLink="true">https://www.gobiernodecanarias.org/boc/2026/131/005.html</guid>
+      <description>Licitación para suministro de aerogeneradores para el parque eólico de Fuerteventura.</description>
+      <pubDate>Tue, 01 Jul 2026 08:00:00 +0000</pubDate>
+      <author>Consejería de Economía</author>
+    </item>
+  </channel>
+</rss>
