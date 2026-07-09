@@ -84,9 +84,9 @@ Chain strategy: stacked-to-main
 ## Phase 5: Pipeline Orchestration & Entry Point
 > **Work Unit 3 / PR 3**
 
-- [ ] 5.1 Create `src/services/monitor.py`: `run_pipeline() → int`; call `check_connection()` (exit 1 on failure); stage 1 `fetch_feeds` → `parse_entries` → `dedup_and_persist`; stage 2 `KeywordFilter.filter` → `GeminiClassifier.classify_batch` → `persist_relevance_checks`; stage 3 `send_digest`; error boundaries per spec table (recoverable vs unrecoverable); collect pipeline metrics; emit structured summary log at end — satisfies `monitor-pipeline § Ordered Stage Execution`, `§ Stage Error Boundaries`, `§ Structured Pipeline Summary Log`
-- [ ] 5.2 Create `src/main.py`: `asyncio.run(run_pipeline())`; `sys.exit(exit_code)`; catches top-level uncaught exceptions (exit 1) — satisfies `monitor-pipeline § Env Var Validation at Startup` (delegated to `Settings` init)
-- [ ] 5.3 Create `.github/workflows/monitor.yml`: cron `0 8 * * 1-5`, `workflow_dispatch`, `ubuntu-latest`, Python 3.11, `pip install -r requirements.txt`, `python -m src.main`, env secrets block, `timeout-minutes: 10` — satisfies proposal deploy requirement
+- [x] 5.1 Create `src/services/monitor.py`: `run_pipeline() → int`; call `check_connection()` (exit 1 on failure); stage 1 `fetch_feeds` → `parse_entries` → `dedup_and_persist`; stage 2 `KeywordFilter.filter` → `GeminiClassifier.classify_batch` → `persist_relevance_checks`; stage 3 `send_digest`; error boundaries per spec table (recoverable vs unrecoverable); collect pipeline metrics; emit structured summary log at end — satisfies `monitor-pipeline § Ordered Stage Execution`, `§ Stage Error Boundaries`, `§ Structured Pipeline Summary Log`
+- [x] 5.2 Create `src/main.py`: `asyncio.run(run_pipeline())`; `sys.exit(exit_code)`; catches top-level uncaught exceptions (exit 1) — satisfies `monitor-pipeline § Env Var Validation at Startup` (delegated to `Settings` init)
+- [x] 5.3 Create `.github/workflows/monitor.yml`: cron `0 8 * * 1-5`, `workflow_dispatch`, `ubuntu-latest`, Python 3.11, `pip install -r requirements.txt`, `python -m src.main`, env secrets block, `timeout-minutes: 10` — satisfies proposal deploy requirement
 
 **Verification**: Integration test `tests/test_monitor.py` — mock all I/O; verify stage order; verify exit 0 on success; verify exit 1 on DB failure; verify exit 0 on Resend failure.
 
@@ -95,12 +95,12 @@ Chain strategy: stacked-to-main
 ## Phase 6: Tests Completion
 > **Work Unit 3 / PR 3** (continues)
 
-- [ ] 6.1 Create `tests/__init__.py` and `tests/conftest.py` with shared fixtures: mock `Settings`, in-memory SQLite engine (or mock session), sample RSS XML fixture
-- [ ] 6.2 Create `tests/fixtures/sample_feed.xml` — well-formed RSS fixture for parser tests
-- [ ] 6.3 Complete `tests/test_parser.py`: well-formed entry → `BocEntry`; missing guid → skipped; malformed `pubDate` → `pub_date=None`; HTML stripped from description — satisfies `boc-feed-ingestion` scenarios
-- [ ] 6.4 Complete `tests/test_keywords.py`: keyword match (case-insensitive); no match; empty keyword list; large volume (794 entries < 5s) — satisfies `relevance-filtering § Keyword Pre-Filter`
-- [ ] 6.5 Complete `tests/test_classifier.py`: mock `google.genai`; valid JSON relevant; valid JSON not-relevant; malformed JSON → keyword-only; empty `gemini_api_key` → skip AI; quota exhaustion mid-batch → keyword-only for remainder — satisfies `relevance-filtering § Gemini AI Classification` + `§ Quota Exhaustion`
-- [ ] 6.6 Complete `tests/test_email.py`: mock Resend SDK; first send → `status="sent"`; duplicate run → skip; no entries → `status="skipped"`; 429 retry → success; 429 exhausted → `status="failed"` exit 0; 401 → exit 1 — satisfies `digest-notification` scenarios
-- [ ] 6.7 Complete `tests/test_monitor.py`: full pipeline mock; stage ordering; exit codes per error boundary table — satisfies `monitor-pipeline` scenarios
+- [x] 6.1 Create `tests/__init__.py` and `tests/conftest.py` with shared fixtures: mock `Settings`, in-memory SQLite engine (or mock session), sample RSS XML fixture
+- [x] 6.2 Create `tests/fixtures/sample_feed.xml` — well-formed RSS fixture for parser tests
+- [x] 6.3 Complete `tests/test_parser.py`: well-formed entry → `BocEntry`; missing guid → skipped; malformed `pubDate` → `pub_date=None`; HTML stripped from description — satisfies `boc-feed-ingestion` scenarios
+- [x] 6.4 Complete `tests/test_keywords.py`: keyword match (case-insensitive); no match; empty keyword list; large volume (794 entries < 5s) — satisfies `relevance-filtering § Keyword Pre-Filter`
+- [x] 6.5 Complete `tests/test_classifier.py`: mock `google.genai`; valid JSON relevant; valid JSON not-relevant; malformed JSON → keyword-only; empty `gemini_api_key` → skip AI; quota exhaustion mid-batch → keyword-only for remainder — satisfies `relevance-filtering § Gemini AI Classification` + `§ Quota Exhaustion`
+- [x] 6.6 Complete `tests/test_email.py`: mock Resend SDK; first send → `status="sent"`; duplicate run → skip; no entries → `status="skipped"`; 429 retry → success; 429 exhausted → `status="failed"` exit 0; 401 → exit 1 — satisfies `digest-notification` scenarios
+- [x] 6.7 Complete `tests/test_monitor.py`: full pipeline mock; stage ordering; exit codes per error boundary table — satisfies `monitor-pipeline` scenarios
 
 **Verification**: `pytest tests/ --tb=short` in CI passes with no failures.
